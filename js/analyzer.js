@@ -431,7 +431,7 @@
     return plural(Math.round(minutes / (24 * 60)), "day");
   }
 
-  const api = { analyzeMessage, analyzeConversation, summarize, formatDuration, SCORING_VERSION };
+  const api = { analyzeMessage, analyzeConversation, summarize, formatDuration, median, SCORING_VERSION };
   global.ChatAnalyzer = api;
   if (typeof module !== "undefined") {
     module.exports = api;

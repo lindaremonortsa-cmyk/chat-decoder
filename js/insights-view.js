@@ -289,6 +289,36 @@
       suggestions.append(card);
     });
     container.append(suggestions);
+    const timing = global.ChatTiming.bestTimeToText(analysis, myName);
+    if (timing) container.append(createBestTimeBox(timing));
+  }
+
+  // "⏰ Best time to text Jordan": a row per part of the day, the fastest one marked (js/best-time.js).
+  function createBestTimeBox(timing) {
+    const box = createElement("div", "best-time");
+    box.append(
+      createElement("h3", "best-time-heading", `⏰ Best time to text ${timing.them}`),
+      createElement("p", "best-time-headline", timing.headline)
+    );
+    if (timing.status === "noTimes" || timing.status === "noReplies") return box;
+
+    const list = createElement("ul", "best-time-parts");
+    timing.parts.forEach((part) => {
+      const isBest = Boolean(timing.best) && part.key === timing.best.key;
+      const row = createElement("li", isBest ? "best-time-part is-best" : "best-time-part");
+      const name = createElement("span", "best-time-name", part.name);
+      name.append(createElement("span", "best-time-hours", part.hours));
+      const wait = createElement("span", "best-time-wait");
+      if (isBest) wait.append(createElement("span", "best-time-badge", "Best"));
+      wait.append(global.ChatTiming.describeWait(part));
+      row.append(name, wait);
+      list.append(row);
+    });
+    box.append(
+      list,
+      createElement("p", "hint", `How long ${timing.them} took to answer, by when you sent your message. A fast time can also be when you two were already chatting.`)
+    );
+    return box;
   }
 
   // Shows "Copied ✓" or "Couldn't copy" on the button, then puts its own label back.

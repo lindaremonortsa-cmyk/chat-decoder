@@ -2240,6 +2240,68 @@ body.game-view {
   background: linear-gradient(90deg, #c4a4ff, #ff9ed1);
 }
 
+/* "⏰ Best time to text": under the reply ideas, a row per part of the day with the fastest one marked. */
+.best-time {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.best-time-heading {
+  margin: 0 0 4px;
+}
+
+.best-time-headline {
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+
+.best-time-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.best-time-part {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.best-time-part.is-best {
+  border-color: var(--good);
+  background: var(--good-soft);
+}
+
+.best-time-name {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+
+.best-time-hours {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.best-time-badge {
+  margin-right: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--good);
+}
+
 .reply-check {
   display: flex;
   flex-direction: column;
