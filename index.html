@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chat Decoder</title>
+    <meta name="description" content="See who's putting in the effort in a chat, how much they like you, and what to text back." />
+    <meta name="theme-color" content="#ffffff" />
+    <!-- Lets the page be added to the Home Screen and open full screen like an app. -->
+    <link rel="manifest" href="app.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Chat Decoder" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Chat Decoder 💬</h1>
+      <p>See who's putting in the effort, what each message really says, and what to text back.</p>
+      <div class="game-bar">
+        <label class="game-switch">
+          <input id="game-toggle" type="checkbox" />
+          🎮 Game mode
+        </label>
+        <details id="game-settings" class="game-settings game-only">
+          <summary>⚙️ Game settings</summary>
+          <div id="game-settings-form"></div>
+        </details>
+      </div>
+      <!-- Shown only while game mode is on (js/game-ui.js). -->
+      <nav id="mode-tabs" class="mode-tabs" aria-label="Screens" hidden>
+        <button id="analyzer-tab" class="mode-tab" type="button">💬 Analyzer</button>
+        <button id="game-tab" class="mode-tab" type="button">🎮 Game</button>
+      </nav>
+    </header>
+
+    <!-- The character select and each person's story, drawn by js/game-ui.js. -->
+    <main id="game-screen" class="game-screen" hidden></main>
+
+    <main id="analyzer-screen">
+      <section id="watch-card" class="card" aria-labelledby="watch-heading">
+        <h2 id="watch-heading">1. Watch a chat on your screen</h2>
+        <p class="hint">
+          Open your chat (WeChat, WhatsApp, Instagram, Messenger…) on this computer, then share its window. Your messages
+          should be on the right and theirs on the left. Works best in Chrome or Edge.
+        </p>
+        <div class="button-row">
+          <button id="watch-button" class="primary">Start watching</button>
+          <button id="side-window-button" class="secondary">Open side window</button>
+        </div>
+        <p id="watch-status" class="status" role="status" aria-live="polite"></p>
+        <div id="preview" class="preview" hidden>
+          <p id="preview-hint" class="hint">Drag a box over just the messages so names and menus are ignored.</p>
+          <div id="preview-frame" class="preview-frame">
+            <video id="preview-video" muted playsinline></video>
+            <div id="read-area-box" class="read-area-box" hidden></div>
+          </div>
+          <button id="whole-window-button" class="ghost small">Read the whole window</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="input-heading">
+        <h2 id="input-heading">Or paste / upload a conversation</h2>
+        <p class="hint">
+          Paste a chat with each message on its own line, like <code>Alex: hey!</code>, or upload a
+          WhatsApp export (<code>.zip</code> from iPhone, <code>.txt</code> from Android), Instagram/Discord <code>.json</code>,
+          or an email thread.
+        </p>
+        <label for="chat-input" class="visually-hidden">Conversation text</label>
+        <textarea id="chat-input" rows="10" placeholder="Alex: hey! how was your weekend?&#10;Jordan: so good!! I went hiking, wbu?"></textarea>
+        <div class="button-row">
+          <button id="analyze-button" class="primary">Analyze chat</button>
+          <label class="button secondary" for="file-input">Upload file</label>
+          <input id="file-input" type="file" accept=".txt,.zip,.json,.eml,text/plain,application/zip,application/json" class="visually-hidden" />
+          <button id="sample-button" class="secondary">Try a sample chat</button>
+          <button id="sample-group-button" class="secondary">Try a sample group chat</button>
+          <button id="clear-button" class="ghost">Clear</button>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+        <p class="privacy">🔒 Everything stays in your browser. Your chats are never uploaded anywhere.</p>
+      </section>
+
+      <div id="results" hidden>
+        <section id="chat-summary-card" class="card" aria-labelledby="chat-summary-heading">
+          <h2 id="chat-summary-heading">This chat in short</h2>
+          <div id="chat-summary"></div>
+        </section>
+
+        <section class="card" aria-labelledby="summary-heading">
+          <div class="summary-top">
+            <h2 id="summary-heading">2. The verdict</h2>
+            <label class="me-picker">
+              Which one is you?
+              <select id="me-select"></select>
+            </label>
+          </div>
+          <p id="headline" class="headline"></p>
+          <ul id="insights" class="insights"></ul>
+          <details id="people-details" class="people-details">
+            <summary>Detailed stats for everyone</summary>
+            <div id="people" class="people"></div>
+          </details>
+          <p class="hint">Scores are rough estimates from message patterns, not mind reading 😉</p>
+        </section>
+
+        <section class="card" aria-labelledby="relationship-heading">
+          <h2 id="relationship-heading"></h2>
+          <div id="relationship"></div>
+        </section>
+
+        <section class="card" aria-labelledby="reply-heading">
+          <h2 id="reply-heading">4. What to reply</h2>
+          <div id="reply-ideas"></div>
+          <div id="reply-check"></div>
+        </section>
+
+        <section class="card" aria-labelledby="messages-heading">
+          <h2 id="messages-heading">5. Message by message</h2>
+          <p id="messages-note" class="hint"></p>
+          <ol id="message-list" class="message-list"></ol>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="trend-heading">
+        <h2 id="trend-heading">See how it's changing</h2>
+        <p class="hint">
+          Each time you analyze a chat, click <strong>Save as file</strong> under the rating. Pick two or more of those saved
+          <code>.json</code> files here to see whether they're warming up or cooling down.
+        </p>
+        <div class="button-row">
+          <label class="button secondary" for="trend-input">Pick saved results</label>
+          <input id="trend-input" type="file" accept=".json,application/json" multiple class="visually-hidden" />
+        </div>
+        <div id="trend" class="trend" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+    <script src="js/zip-reader.js"></script>
+    <script src="js/parser.js"></script>
+    <script src="js/image-reading.js"></script>
+    <script src="js/analyzer.js"></script>
+    <script src="js/insights.js"></script>
+    <script src="js/suggest.js"></script>
+    <script src="js/insights-view.js"></script>
+    <script src="js/reply-check.js"></script>
+    <script src="js/trend.js"></script>
+    <script src="js/game-settings.js"></script>
+    <script src="js/game-progress.js"></script>
+    <script src="js/people.js"></script>
+    <script src="js/game-narrative.js"></script>
+    <script src="js/game-challenges.js"></script>
+    <script src="js/game-ui.js"></script>
+    <script src="js/sample.js"></script>
+    <script src="js/screen-reader.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

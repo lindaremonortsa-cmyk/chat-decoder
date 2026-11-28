@@ -1,0 +1,2278 @@
+/* Always white with black text, even when the computer is in dark mode (Lanqi's choice).
+   Green and red are the only colors, and they mark good and bad signals. */
+:root {
+  --background: #ffffff;
+  --surface: #ffffff;
+  --text: #000000;
+  --muted: #5c5c5c;
+  --border: #e5e5e5;
+  --accent: #000000;
+  --accent-soft: #f2f2f2;
+  --hover-soft: #f5f5f5;
+  --primary-hover: #333333;
+  --mine: #000000;
+  --mine-text: #ffffff;
+  --theirs: #f2f2f2;
+  --good: #1f7a4d;
+  --good-soft: #e1f5ea;
+  --bad: #b3261e;
+  --bad-soft: #fde6e4;
+  --neutral-soft: #f2f2f2;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Rules like `button { display: inline-flex }` would otherwise override the hidden attribute. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.app-header,
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.app-header {
+  padding-top: 48px;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.app-header p {
+  margin: 12px 0 32px;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 24px;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+h3 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 4px 0;
+}
+
+code {
+  background: var(--neutral-soft);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+textarea {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--text);
+  font: 0.95rem/1.4 ui-monospace, Consolas, monospace;
+  resize: vertical;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--mine-text);
+}
+
+.primary:hover {
+  background: var(--primary-hover);
+}
+
+.secondary {
+  background: var(--surface);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.secondary:hover,
+.ghost:hover {
+  background: var(--hover-soft);
+}
+
+.ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.small {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 0.85rem;
+}
+
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+button:focus-visible,
+.button:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.status {
+  min-height: 1.5em;
+  margin: 12px 0 0;
+  font-weight: 600;
+}
+
+.status[data-kind="error"] {
+  color: var(--bad);
+}
+
+.status[data-kind="success"] {
+  color: var(--good);
+}
+
+.privacy {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.summary-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.kind-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.me-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+select {
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+
+.headline {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin: 8px 0;
+}
+
+.insights {
+  margin: 0 0 16px;
+  padding-left: 20px;
+}
+
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.person {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.score {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.meter {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--neutral-soft);
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+}
+
+.stats dt {
+  color: var(--muted);
+}
+
+.stats dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.replying-to {
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+
+.replying-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.situation {
+  margin: 8px 0 12px;
+}
+
+.suggestions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.suggestion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.suggestion p {
+  margin: 0;
+  flex-grow: 1;
+}
+
+.tone {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.message-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  max-width: 80%;
+}
+
+.message.mine {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.message.theirs {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.message-meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.bubble {
+  padding: 8px 14px;
+  border-radius: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mine .bubble {
+  background: var(--mine);
+  color: var(--mine-text);
+}
+
+.theirs .bubble {
+  background: var(--theirs);
+}
+
+.mood-tag {
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.mine .tags {
+  justify-content: flex-end;
+}
+
+/* Why a sticker or picture counted the way it did (js/image-reading.js). */
+.image-reading {
+  max-width: 85%;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.mine .image-reading {
+  text-align: right;
+}
+
+.tag {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--neutral-soft);
+  color: var(--muted);
+}
+
+.tag.good {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.tag.bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+@media (max-width: 520px) {
+  .app-header {
+    padding-top: 28px;
+  }
+
+  .app-header h1 {
+    font-size: 2rem;
+  }
+
+  /* iPhone Safari zooms into any text box under 16px when it's tapped. */
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .message {
+    max-width: 92%;
+  }
+}
+
+/* Watching a chat on screen */
+.preview {
+  margin-top: 1rem;
+}
+
+/* Shrinks to the video's own shape, so a tall chat window stays tall and the drag box lines up with it. */
+.preview-frame {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.5rem auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.preview-frame video {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(70vh, 640px);
+  background: #000;
+}
+
+.read-area-box {
+  position: absolute;
+  /* White, because this box sits on a darkened video where black wouldn't show. */
+  border: 3px solid var(--surface);
+  border-radius: 6px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+/* Floating side window */
+body.side-window {
+  margin: 0;
+  padding: 0.75rem;
+}
+
+.side-window-header h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.2rem;
+}
+
+.side-window .card {
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.side-window .people {
+  grid-template-columns: 1fr;
+}
+
+/* Relationship rating and group roles */
+.rating {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.rating-number {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.rating-out-of {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.liking {
+  margin-top: 20px;
+}
+
+.liking h3 {
+  margin-bottom: 2px;
+}
+
+.liking-label {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.reasons {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.reason {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.reason.good {
+  background: var(--good-soft);
+}
+
+.reason.bad {
+  background: var(--bad-soft);
+}
+
+.reasons-heading {
+  margin: 16px 0 0;
+}
+
+.liking .hint {
+  margin: 2px 0 0;
+}
+
+.reason summary,
+.more-reasons > summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.more-reasons > summary {
+  margin-top: 10px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.reason-meaning {
+  margin: 6px 0;
+}
+
+.evidence {
+  list-style: none;
+  margin: 0 0 4px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.evidence li {
+  display: grid;
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.evidence-meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.evidence-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.highlight {
+  background: var(--accent-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.highlight dt {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.highlight dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.member-cards {
+  display: grid;
+  gap: 10px;
+}
+
+.member-cards > .hint {
+  margin: 0;
+}
+
+.member-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.member-card > summary {
+  display: grid;
+  gap: 4px;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.message-count {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.member-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.message-count-total {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.message-count-number {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.member-role {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.role-also {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.member-score {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.member-card[open] > summary {
+  margin-bottom: 12px;
+}
+
+/* The open card repeats the score in full, so the summary's copy is hidden. */
+.member-card[open] > summary .member-score,
+.member-card[open] > summary .meter {
+  display: none;
+}
+
+.people-details > summary {
+  margin-bottom: 12px;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+/* How it's changing: one chart per person from saved results */
+.trend-person {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.trend-person h3 {
+  margin: 0;
+}
+
+.trend-summary {
+  margin: 0.25rem 0 0.5rem;
+  font-weight: 600;
+}
+
+.trend-chart {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+}
+
+.trend-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.trend-axis {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+polyline.trend-liking,
+polyline.trend-rating {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+polyline.trend-liking {
+  stroke: var(--accent);
+}
+
+circle.trend-liking {
+  fill: var(--accent);
+}
+
+polyline.trend-rating {
+  stroke: #b0b0b0;
+}
+
+circle.trend-rating {
+  fill: #b0b0b0;
+}
+
+.trend-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.trend-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.trend-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.trend-swatch.trend-liking {
+  background: var(--accent);
+}
+
+.trend-swatch.trend-rating {
+  background: #b0b0b0;
+}
+
+.trend-error {
+  color: var(--bad);
+}
+
+/* Quest: a goal with one person and a progress bar that each counted chat moves */
+.quest {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.quest-start-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.quest-goal-input {
+  flex: 1 1 200px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+
+.quest-goal-input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.quest-goal {
+  margin: 4px 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.quest-progress-label {
+  margin: 4px 0 6px;
+  font-weight: 600;
+}
+
+.quest-history {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.quest-history > li {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--neutral-soft);
+}
+
+.quest-history > li.good {
+  background: var(--good-soft);
+}
+
+.quest-history > li.bad {
+  background: var(--bad-soft);
+}
+
+.quest-reasons {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 0.9rem;
+}
+
+/* This chat in short: a few plain sentences at the top of the results */
+.chat-summary p {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+
+.chat-summary-overall {
+  font-weight: 600;
+}
+
+.chat-summary-quest {
+  color: var(--muted);
+}
+
+/* A person's name, kind, hearts and goal (under a rating, and on the Game screen) */
+.person-affection {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.person-hearts {
+  letter-spacing: 2px;
+}
+
+.person-score {
+  white-space: nowrap;
+}
+
+.person-goal {
+  margin-top: 8px;
+}
+
+.person-kind {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--neutral-soft);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+/* Achievements on each person's card */
+.achievements-heading {
+  margin: 12px 0 6px;
+}
+
+.achievements {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.achievement {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--good-soft);
+  font-size: 0.9rem;
+}
+
+.achievement-icon {
+  font-size: 1.4rem;
+}
+
+.achievement-detail {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.achievement.locked {
+  background: var(--neutral-soft);
+  color: var(--muted);
+}
+
+.achievement.locked .achievement-icon {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+/* Weekly missions */
+.missions {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--neutral-soft);
+}
+
+.missions-heading {
+  margin: 0;
+}
+
+.mission-list,
+.mission-log {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.mission-log > li {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.mission-log > li.good {
+  background: var(--good-soft);
+}
+
+.mission-log > li.bad {
+  background: var(--bad-soft);
+}
+
+/* Game mode: its parts show only while the switch in the header is on */
+body:not(.game-on) .game-only {
+  display: none !important;
+}
+
+.game-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  margin: -16px 0 24px;
+}
+
+.game-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.game-switch input {
+  width: 18px;
+  height: 18px;
+}
+
+.game-settings > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.game-settings > summary::-webkit-details-marker {
+  display: none;
+}
+
+.game-settings-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px 16px;
+  margin-top: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.game-setting {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.game-setting.checkbox-setting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-setting select {
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+
+/* Analyzer and Game tabs, under the header while game mode is on */
+.mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px;
+}
+
+.mode-tab {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.mode-tab:hover {
+  background: var(--hover-soft);
+}
+
+.mode-tab[aria-current="page"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--mine-text);
+}
+
+/* The Game screen: the same parts in a dark, game-like look. Only the colors are swapped, so every
+   card, button and meter follows along. The Analyzer stays white (Lanqi's choice, 2026-11-07). */
+.game-view {
+  --background: #0e1030;
+  --surface: rgba(255, 255, 255, 0.06);
+  --text: #f1eefc;
+  --muted: #b7b0d6;
+  --border: rgba(255, 255, 255, 0.16);
+  --accent: #c4a4ff;
+  --accent-soft: rgba(196, 164, 255, 0.16);
+  --hover-soft: rgba(255, 255, 255, 0.1);
+  --primary-hover: #d9c4ff;
+  --mine: #c4a4ff;
+  --mine-text: #150f33;
+  --theirs: rgba(255, 255, 255, 0.08);
+  --good: #7fdcaa;
+  --good-soft: rgba(127, 220, 170, 0.14);
+  --bad: #ff9a92;
+  --bad-soft: rgba(255, 154, 146, 0.14);
+  --neutral-soft: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  color-scheme: dark;
+}
+
+/* Tall enough that the gradient fills the window even with little on the screen. */
+body.game-view {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #0e1030 0%, #1c1447 55%, #33184f 100%);
+}
+
+/* --- The Game screen as a galgame (js/game-ui.js) --- */
+/* Story text is set in a book-like serif, as visual novels are. Each system has one of these. */
+.game-screen {
+  --story-font: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif SC", "Songti SC", serif;
+  --crush-glow: #ff9ed1;
+  --friend-glow: #8fc8ff;
+  --plate-text: #1a1033;
+}
+
+/* Character select: a title, then one portrait card per person */
+.character-select {
+  padding: 16px 0 48px;
+  text-align: center;
+}
+
+.game-kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+}
+
+.game-title {
+  margin: 8px 0 4px;
+  font-family: var(--story-font);
+  font-size: clamp(2.5rem, 7vw, 3.75rem);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: linear-gradient(90deg, #ffd1ea, #c4a4ff 55%, #9fd4ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(196, 164, 255, 0.45));
+}
+
+.game-subtitle {
+  margin: 0 auto 32px;
+  max-width: 34em;
+  color: var(--muted);
+  font-family: var(--story-font);
+  font-size: 1.15rem;
+}
+
+.character-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.character-card {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 190px;
+  padding: 18px 14px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  color: var(--text);
+  font-weight: 400;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.character-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 190, 230, 0.6);
+  box-shadow: 0 12px 36px rgba(255, 140, 200, 0.25);
+}
+
+.character-card .person-name {
+  display: block;
+  margin-top: 14px;
+  font-family: var(--story-font);
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.character-card .person-affection {
+  display: block;
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+/* Tighter than elsewhere, so stage, hearts and score fit on one line in the card. */
+.character-card .person-hearts {
+  letter-spacing: 0;
+}
+
+.character-notes {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.character-new {
+  border-style: dashed;
+  background: transparent;
+}
+
+/* The portrait: their initial in an arched frame with a double border, like a character's picture */
+.portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 200px;
+  height: 260px;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: 100px 100px 18px 18px;
+  outline: 1px solid rgba(255, 255, 255, 0.25);
+  outline-offset: 5px;
+  background: radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.4), transparent 60%), linear-gradient(165deg, #ffb8de, #b99cff 60%, #6d5bd0);
+  box-shadow: 0 0 40px rgba(255, 158, 209, 0.35);
+  transition: filter 0.4s ease, box-shadow 0.4s ease;
+}
+
+.portrait.friend {
+  background: radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.4), transparent 60%), linear-gradient(165deg, #a6e3ff, #9fb2ff 60%, #5a6fd6);
+  box-shadow: 0 0 40px rgba(143, 200, 255, 0.35);
+}
+
+.portrait-initial {
+  color: #ffffff;
+  font-family: var(--story-font);
+  font-size: 6.5rem;
+  font-weight: 600;
+  line-height: 1;
+  text-shadow: 0 2px 18px rgba(80, 30, 120, 0.55);
+}
+
+.portrait-icon {
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  background: #1a1442;
+  font-size: 1.2rem;
+  transform: translateX(-50%);
+}
+
+.character-card .portrait {
+  width: 120px;
+  height: 156px;
+  border-radius: 60px 60px 14px 14px;
+  outline-offset: 3px;
+}
+
+.character-card .portrait-initial {
+  font-size: 4rem;
+}
+
+.character-card .portrait-icon {
+  bottom: -12px;
+  width: 30px;
+  height: 30px;
+  font-size: 0.9rem;
+}
+
+.portrait-empty {
+  border-style: dashed;
+  outline: none;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 3rem;
+}
+
+/* The portrait reacts to the line: it glows on good news and fades on bad. */
+.portrait[data-mood="good"] {
+  box-shadow: 0 0 80px rgba(255, 158, 209, 0.8);
+  filter: brightness(1.08) saturate(1.15);
+}
+
+.portrait.friend[data-mood="good"] {
+  box-shadow: 0 0 80px rgba(143, 200, 255, 0.8);
+}
+
+.portrait[data-mood="bad"] {
+  box-shadow: 0 0 20px rgba(120, 120, 180, 0.2);
+  filter: saturate(0.35) brightness(0.78);
+}
+
+/* The scene and New Game share a night-sky box. The scene has the portrait in the middle and the dialogue box below. */
+.vn-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: min(80vh, 700px);
+  margin-bottom: 32px;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 50% 115%, rgba(255, 158, 209, 0.3), transparent 60%),
+    radial-gradient(circle at 15% 20%, rgba(196, 164, 255, 0.25), transparent 35%),
+    radial-gradient(circle at 85% 30%, rgba(143, 200, 255, 0.18), transparent 30%),
+    linear-gradient(180deg, #151240 0%, #241653 60%, #3a1d57 100%);
+  box-shadow: 0 20px 60px rgba(5, 3, 25, 0.5);
+}
+
+/* A few soft lights twinkling behind the character. */
+.vn-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, #ffffff, transparent),
+    radial-gradient(1.5px 1.5px at 28% 42%, #ffd1ea, transparent),
+    radial-gradient(2px 2px at 72% 14%, #ffffff, transparent),
+    radial-gradient(1.5px 1.5px at 88% 46%, #c4e4ff, transparent),
+    radial-gradient(2.5px 2.5px at 60% 32%, #ffd1ea, transparent),
+    radial-gradient(1.5px 1.5px at 42% 10%, #ffffff, transparent);
+  opacity: 0.7;
+  pointer-events: none;
+  animation: vn-twinkle 5s ease-in-out infinite alternate;
+}
+
+@keyframes vn-twinkle {
+  to {
+    opacity: 0.25;
+  }
+}
+
+.vn-topbar,
+.vn-stage,
+.vn-dialogue,
+.vn-menu {
+  position: relative;
+}
+
+.vn-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vn-back {
+  min-height: 36px;
+  padding: 0 14px;
+  border-color: var(--border);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.vn-back:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.vn-title {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--story-font);
+  font-size: 0.85rem;
+  font-style: italic;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* The day of a game with an end, and their stage and hearts, as chips at the top right */
+.vn-topbar-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.vn-day,
+.vn-topbar .person-affection {
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(10, 8, 35, 0.55);
+  font-size: 0.9rem;
+}
+
+.vn-stage {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 300px;
+  padding: 28px 0 40px;
+  cursor: pointer;
+}
+
+.vn-stage .portrait {
+  animation: vn-breathe 5s ease-in-out infinite;
+}
+
+@keyframes vn-breathe {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* The two choices at the end of the story, over the stage */
+.vn-choices {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: radial-gradient(ellipse at center, rgba(10, 8, 35, 0.7), transparent 70%);
+  cursor: default;
+}
+
+.vn-choice {
+  justify-content: center;
+  min-width: min(340px, 85%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 6px;
+  background: rgba(20, 16, 60, 0.88);
+  box-shadow: 0 0 0 4px rgba(196, 164, 255, 0.12);
+  color: var(--text);
+  font-family: var(--story-font);
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.vn-choice:hover,
+.vn-choice:focus-visible {
+  border-color: #ffd1ea;
+  background: linear-gradient(90deg, rgba(255, 158, 209, 0.4), rgba(196, 164, 255, 0.4));
+}
+
+/* The focus question at the story's end: five answers, wide enough to stay on one line, closer
+   together, and scrolling rather than spilling out on a small screen */
+.vn-choices.is-focus {
+  gap: 8px;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.vn-choices.is-focus .vn-choice {
+  min-width: min(420px, 92%);
+  min-height: 40px;
+  font-size: 1rem;
+}
+
+.vn-focus-skip {
+  background: rgba(20, 16, 60, 0.7);
+}
+
+.vn-choice:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.vn-focus-status {
+  max-width: min(340px, 85%);
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(10, 8, 35, 0.8);
+  text-align: center;
+}
+
+/* The dialogue box: a double frame with the name plate sitting on its top edge */
+.vn-dialogue {
+  margin-top: 18px;
+  padding: 28px 24px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(22, 18, 62, 0.9), rgba(14, 11, 42, 0.94));
+  box-shadow: inset 0 0 0 4px rgba(14, 11, 42, 0.9), inset 0 0 0 5px rgba(255, 209, 234, 0.22), 0 10px 40px rgba(5, 3, 25, 0.6);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+
+.vn-nameplate {
+  position: absolute;
+  top: -17px;
+  left: 20px;
+  margin: 0;
+  padding: 4px 24px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--crush-glow), #c4a4ff);
+  box-shadow: 0 4px 16px rgba(255, 158, 209, 0.35);
+  color: var(--plate-text);
+  font-family: var(--story-font);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.vn-scene.friend .vn-nameplate {
+  background: linear-gradient(90deg, var(--friend-glow), #b0b8ff);
+  box-shadow: 0 4px 16px rgba(143, 200, 255, 0.35);
+}
+
+.vn-label {
+  margin: 0 0 6px;
+  color: #ffd1ea;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Tall enough for three lines, so the box doesn't jump as a line types out. */
+.vn-text {
+  min-height: 5.1em;
+  margin: 0;
+  color: #f7f3ff;
+  font-family: var(--story-font);
+  font-size: 1.2rem;
+  line-height: 1.7;
+}
+
+.vn-dialogue-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: 36px;
+}
+
+.vn-count {
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+}
+
+.vn-next {
+  justify-content: center;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #ffd1ea;
+  font-size: 0.9rem;
+  animation: vn-bob 1.2s ease-in-out infinite;
+}
+
+@keyframes vn-bob {
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+/* An event: a gold edge on the dialogue box, and its title fading in over the stage */
+.vn-dialogue.is-event {
+  border-color: rgba(255, 214, 140, 0.8);
+  box-shadow: inset 0 0 0 4px rgba(14, 11, 42, 0.9), inset 0 0 0 5px rgba(255, 214, 140, 0.45), 0 0 40px rgba(255, 214, 140, 0.25);
+}
+
+.vn-dialogue.is-event .vn-label {
+  color: #ffd68c;
+}
+
+/* A dark band behind it keeps it readable where it crosses the portrait. */
+.vn-event-title {
+  position: absolute;
+  top: 18px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 6px 0;
+  background: linear-gradient(90deg, transparent, rgba(10, 8, 35, 0.8) 20%, rgba(10, 8, 35, 0.8) 80%, transparent);
+  color: #ffe9bf;
+  font-family: var(--story-font);
+  font-size: clamp(1.3rem, 4vw, 1.9rem);
+  font-style: italic;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-shadow: 0 0 18px rgba(255, 214, 140, 0.7);
+  pointer-events: none;
+  animation: vn-title-in 1.2s ease-out;
+}
+
+@keyframes vn-title-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    letter-spacing: 0.3em;
+  }
+}
+
+/* 🎞 Memories: one row per event, with a button to go there */
+.memory-list {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.memory {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 8px 12px;
+  border-left: 3px solid #ffd68c;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.memory.neutral {
+  border-left-color: var(--muted);
+}
+
+.memory-when {
+  grid-column: 1;
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.memory-title {
+  grid-column: 1;
+  font-family: var(--story-font);
+  font-size: 1.1rem;
+}
+
+.memory-go {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+/* The quick menu under the box: LOG · SKIP · MISSIONS · ACHIEVEMENTS · PROFILE */
+.vn-menu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+  margin-top: 12px;
+}
+
+.vn-menu-item {
+  min-height: 36px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.vn-menu-item:hover {
+  color: #ffd1ea;
+  text-shadow: 0 0 10px rgba(255, 158, 209, 0.8);
+}
+
+/* A menu window, over the scene */
+.vn-window {
+  position: absolute;
+  inset: 60px 16px 16px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 16px;
+  background: rgba(16, 12, 48, 0.95);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(14px);
+}
+
+.vn-window-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.vn-window-title {
+  margin: 0;
+  font-family: var(--story-font);
+  font-size: 1.3rem;
+  letter-spacing: 0.08em;
+}
+
+.vn-window-body {
+  flex: 1;
+  padding: 16px 18px 20px;
+  overflow-y: auto;
+}
+
+.vn-log {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--story-font);
+}
+
+.vn-log li {
+  padding-left: 12px;
+  border-left: 2px solid var(--border);
+}
+
+.vn-log li.good {
+  border-left-color: var(--good);
+}
+
+.vn-log li.bad {
+  border-left-color: var(--bad);
+}
+
+.vn-log-label {
+  display: block;
+  color: var(--muted);
+  font-family: system-ui, sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* New Game: one question per screen, answered with the same choice buttons as the story's ending */
+.vn-setup-title {
+  margin: 0;
+  color: #ffd1ea;
+  font-family: var(--story-font);
+  font-size: 1.1rem;
+  font-style: italic;
+  letter-spacing: 0.3em;
+}
+
+.vn-step {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.vn-setup-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 28px 4px;
+  text-align: center;
+}
+
+.vn-question {
+  margin: 0 0 6px;
+  font-family: var(--story-font);
+  font-size: 1.6rem;
+}
+
+.vn-setup-choices,
+.vn-new-person,
+.vn-goal-field,
+.vn-choice-chat {
+  width: min(460px, 100%);
+}
+
+.vn-goal-field .vn-input {
+  width: 100%;
+}
+
+.vn-setup-hint {
+  max-width: 30em;
+  margin: -8px 0 4px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.vn-setup-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vn-setup .vn-choice {
+  flex-direction: column;
+  min-width: 0;
+  min-height: 52px;
+  padding: 8px 18px;
+}
+
+/* Step 4: two titled groups. The lengths sit side by side, and wrap on a phone. */
+.vn-pick-group {
+  width: min(460px, 100%);
+}
+
+.vn-pick-group .vn-setup-choices {
+  width: 100%;
+}
+
+.vn-pick-duration {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.vn-pick-duration .vn-choice {
+  flex: 1 1 120px;
+  padding: 8px 10px;
+}
+
+.vn-choice[aria-pressed="true"] {
+  border-color: #ffd1ea;
+  background: linear-gradient(90deg, rgba(255, 158, 209, 0.45), rgba(196, 164, 255, 0.45));
+}
+
+.vn-choice-detail {
+  color: var(--muted);
+  font-family: system-ui, sans-serif;
+  font-size: 0.8rem;
+}
+
+.vn-input-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.vn-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.vn-input-row .vn-input {
+  flex: 1;
+}
+
+.vn-input {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 6px;
+  background: rgba(20, 16, 60, 0.88);
+  color: var(--text);
+  font: 1rem var(--story-font);
+}
+
+.vn-input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.vn-next-step,
+.vn-start {
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--crush-glow), #c4a4ff);
+  color: var(--plate-text);
+  font-family: var(--story-font);
+  font-size: 1.05rem;
+}
+
+.vn-start {
+  min-width: 180px;
+  justify-content: center;
+}
+
+.vn-setup-status {
+  position: relative;
+  text-align: center;
+}
+
+.character-goal {
+  color: #ffd1ea;
+  font-size: 0.78rem;
+}
+
+.character-day {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+/* ✦ This week's challenge, on the character select: one suggestion in a glass panel */
+.challenge-card {
+  max-width: 520px;
+  margin: 0 auto 28px;
+  padding: 16px 20px;
+  border: 1px solid rgba(255, 209, 234, 0.35);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 158, 209, 0.1), rgba(196, 164, 255, 0.06));
+  text-align: center;
+}
+
+.challenge-kicker {
+  margin: 0;
+  color: #ffd1ea;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.challenge-title {
+  margin: 6px 0 4px;
+  font-family: var(--story-font);
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.challenge-done {
+  margin: 4px 0;
+  color: var(--good);
+  font-weight: 600;
+}
+
+.challenge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.challenge-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.challenge-history {
+  margin-top: 10px;
+  text-align: left;
+}
+
+.challenge-history > summary {
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.challenge-record {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+}
+
+/* After archiving or restoring someone. Empty takes no room. */
+.game-notice {
+  min-height: 0;
+  margin: -16px 0 20px;
+}
+
+/* Archived people, under the character cards, closed until opened */
+.archived-list {
+  max-width: 520px;
+  margin: 36px auto 0;
+}
+
+.archived-list > summary {
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.archived-people {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.archived-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* The relationship level at the top of 📊 Stats */
+.level-section {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.level-title {
+  margin: 0 0 8px;
+  font-family: var(--story-font);
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.xp-sources {
+  display: grid;
+  gap: 4px;
+  max-width: 320px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-sources li {
+  display: flex;
+  justify-content: space-between;
+}
+
+.xp-amount {
+  font-weight: 700;
+}
+
+/* 📊 Stats: a row per stat, like a galgame's status screen, with what it means underneath */
+.stat-list {
+  display: grid;
+  gap: 16px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: 110px 1fr 36px 100px;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.stat-name {
+  font-family: var(--story-font);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.stat-value {
+  font-weight: 700;
+  text-align: right;
+}
+
+.stat-change {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.stat-about {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.stat-missing {
+  grid-column: 2 / -1;
+  color: var(--muted);
+  font-style: italic;
+}
+
+@media (max-width: 560px) {
+  .stat {
+    grid-template-columns: 90px 1fr 32px;
+  }
+
+  .stat-change {
+    grid-column: 2 / -1;
+  }
+}
+
+/* Missions you write yourself, in the Missions window */
+.own-missions {
+  margin: 16px 0;
+}
+
+.own-mission-list {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.own-mission {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.own-mission-text {
+  font-family: var(--story-font);
+}
+
+.own-mission-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.own-mission-ideas {
+  margin-top: 10px;
+}
+
+.own-mission-ideas > summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.own-mission-idea-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+/* Rename, in a person's Profile */
+.rename-form {
+  margin-top: 20px;
+}
+
+.rename-form .vn-input {
+  min-height: 40px;
+}
+
+@media (max-width: 560px) {
+  .vn-frame {
+    min-height: 82vh;
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  .vn-title {
+    display: none;
+  }
+
+  .vn-stage .portrait {
+    width: 150px;
+    height: 196px;
+  }
+
+  .vn-stage .portrait-initial {
+    font-size: 5rem;
+  }
+
+  .vn-text {
+    font-size: 1.05rem;
+  }
+
+  .vn-window {
+    inset: 56px 8px 8px;
+  }
+
+  .character-card {
+    width: calc(50% - 10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vn-frame::before,
+  .vn-stage .portrait,
+  .vn-next,
+  .vn-event-title {
+    animation: none;
+  }
+
+  .character-card,
+  .portrait {
+    transition: none;
+  }
+}
+
+/* The glow goes on the track, because the track clips anything outside the fill. */
+.game-view .meter {
+  box-shadow: 0 0 12px rgba(196, 164, 255, 0.35);
+}
+
+.game-view .meter-fill {
+  background: linear-gradient(90deg, #c4a4ff, #ff9ed1);
+}
+
+.reply-check {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.reply-check-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  font-weight: 600;
+}
+
+.reply-check-result {
+  width: 100%;
+}
+
+.reply-check-tone,
+.reply-check-ok {
+  margin: 4px 0;
+  font-weight: 700;
+}
+
+.reply-check-notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
