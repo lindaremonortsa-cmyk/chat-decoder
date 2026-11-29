@@ -42,9 +42,11 @@
   }
 
   // Checks `draft` against the chat. `kind` ("crush" or "friend") only changes the wording.
-  // Returns { error } for an empty draft, otherwise { tone, notes, ok }, where each note is
-  // { kind: "good" | "bad", text } and `ok` means nothing needs a second look.
-  function checkReply(analysis, myName, draft, kind = "crush") {
+  // Returns { error } for an empty draft, otherwise { tone, notes, ok, timing }, where each note is
+  // { kind: "good" | "bad", text } and `ok` means nothing needs a second look. `timing` is whether
+  // `now` is a slow, best or unclear time to text them (js/best-time.js), or null. It's about when,
+  // not what, so it doesn't change `ok` (Lanqi's choice, 2026-11-29).
+  function checkReply(analysis, myName, draft, kind = "crush", now = new Date()) {
     const text = typeof draft === "string" ? draft.trim() : "";
     if (!text) return { error: "Write the message you want to send first." };
     const them = analysis.people.find((person) => person.name !== myName);
@@ -90,7 +92,8 @@
     if (details.isDry) bad("Short and dry. Add a detail or a question back.");
     if (details.sentiment === "negative") bad("Sounds negative. If something bothers you, say it calmly, or wait until you've cooled down.");
 
-    return { tone: toneFor(details, questions, words), notes, ok: !notes.some((note) => note.kind === "bad") };
+    const timing = global.ChatTiming.timingAt(global.ChatTiming.bestTimeToText(analysis, myName), now);
+    return { tone: toneFor(details, questions, words), notes, ok: !notes.some((note) => note.kind === "bad"), timing };
   }
 
   function createElement(tag, className, text) {
@@ -101,8 +104,9 @@
   }
 
   // The "Check my reply before sending" box. Keeps what was typed when it's drawn again.
-  // `kind` is "crush" or "friend". Returns false (and leaves `container` empty) for group chats.
-  function renderReplyCheck(container, analysis, myName, kind) {
+  // `kind` is "crush" or "friend"; `clock` gives the time Check was tapped (replaced in tests).
+  // Returns false (and leaves `container` empty) for group chats.
+  function renderReplyCheck(container, analysis, myName, kind, clock = () => new Date()) {
     const previousDraft = container.querySelector("textarea")?.value || "";
     container.replaceChildren();
     if (analysis.people.length !== 2) return false;
@@ -121,7 +125,7 @@
 
     button.addEventListener("click", () => {
       output.replaceChildren();
-      const result = checkReply(analysis, myName, input.value, kind);
+      const result = checkReply(analysis, myName, input.value, kind, clock());
       if (result.error) {
         const error = createElement("p", "status", result.error);
         error.dataset.kind = "error";
@@ -133,6 +137,11 @@
       const list = createElement("ul", "reply-check-notes");
       result.notes.forEach((note) => list.append(createElement("li", note.kind, `${note.kind === "good" ? "✅" : "⚠️"} ${note.text}`)));
       output.append(list);
+      if (result.timing) {
+        const timing = createElement("p", "reply-check-timing", `⏰ ${result.timing.text}`);
+        timing.dataset.kind = result.timing.kind;
+        output.append(timing);
+      }
     });
 
     box.append(label, button, output, createElement("p", "hint", "🔒 Checked in your browser. Nothing is sent."));

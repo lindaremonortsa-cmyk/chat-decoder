@@ -7,16 +7,20 @@
 
   // A part of the day needs this many of their replies before it can be called the best.
   const MIN_REPLIES_TO_COMPARE = 2;
+  // The reply check calls a time of day slow when their typical wait then is this long or longer,
+  // the same as a "slow reply" in the rating.
+  const SLOW_WAIT_MINUTES = 2 * 60;
 
   const MORNING_START_HOUR = 6;
   const AFTERNOON_START_HOUR = 12;
   const EVENING_START_HOUR = 17;
   const LATE_NIGHT_START_HOUR = 22;
+  // `sentWhen` finishes "messages sent …", and `itIs` finishes "it's …".
   const PARTS_OF_DAY = [
-    { key: "morning", name: "Morning", hours: "6 AM–noon" },
-    { key: "afternoon", name: "Afternoon", hours: "noon–5 PM" },
-    { key: "evening", name: "Evening", hours: "5–10 PM" },
-    { key: "lateNight", name: "Late night", hours: "10 PM–6 AM" },
+    { key: "morning", name: "Morning", hours: "6 AM–noon", sentWhen: "in the morning", itIs: "the morning" },
+    { key: "afternoon", name: "Afternoon", hours: "noon–5 PM", sentWhen: "in the afternoon", itIs: "the afternoon" },
+    { key: "evening", name: "Evening", hours: "5–10 PM", sentWhen: "in the evening", itIs: "the evening" },
+    { key: "lateNight", name: "Late night", hours: "10 PM–6 AM", sentWhen: "late at night", itIs: "late at night" },
   ];
 
   function partOfDayKey(time) {
@@ -69,6 +73,36 @@
     return result(them, "ready", best, parts, `${best.name} (${best.hours}): ${wait}.`);
   }
 
+  // What sending a message `now` looks like, for the reply check: { kind, text } where kind is "slow"
+  // (their typical wait at this time of day is 2+ hours), "best" (now is their fastest time) or
+  // "unsure" (too few replies at this time of day to tell). Null when there's no best time to compare
+  // with, or when now is neither slow nor the best.
+  function timingAt(timing, now) {
+    if (!timing || !timing.best) return null;
+    const { them, best } = timing;
+    const current = timing.parts.find((part) => part.key === partOfDayKey(now));
+    const bestWait = global.ChatAnalyzer.formatDuration(best.medianMinutes);
+    if (current.replies < MIN_REPLIES_TO_COMPARE) {
+      const repliesSoFar = current.replies === 0 ? "none yet" : plural(current.replies, "reply", "replies");
+      return {
+        kind: "unsure",
+        text: `Too few replies to messages sent ${current.sentWhen} to tell how fast ${them} will answer now (${repliesSoFar}). ${them} answers fastest ${best.sentWhen} (${best.hours}): ${bestWait}.`,
+      };
+    }
+    if (current.key === best.key) {
+      return { kind: "best", text: `Good time to send: it's ${best.itIs}, when ${them} usually answers fastest (${bestWait}).` };
+    }
+    if (current.medianMinutes >= SLOW_WAIT_MINUTES) {
+      const wait = global.ChatAnalyzer.formatDuration(current.medianMinutes);
+      const faster = best.itIs.charAt(0).toUpperCase() + best.itIs.slice(1);
+      return {
+        kind: "slow",
+        text: `It's ${current.name.toLowerCase()} now: ${them} usually took ${wait} to answer messages sent then. ${faster} (${best.hours}) is faster: ${bestWait}.`,
+      };
+    }
+    return null;
+  }
+
   function result(them, status, best, parts, headline) {
     return { them, status, best, parts, headline };
   }
@@ -85,5 +119,5 @@
     return `${global.ChatAnalyzer.formatDuration(part.medianMinutes)} · ${replies}${tooFew}`;
   }
 
-  global.ChatTiming = { bestTimeToText, describeWait };
+  global.ChatTiming = { bestTimeToText, describeWait, timingAt };
 })(window);

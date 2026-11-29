@@ -2330,6 +2330,22 @@ body.game-view {
   font-weight: 700;
 }
 
+/* "⏰ …": when you're checking, separate from the notes about the words. */
+.reply-check-timing {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--neutral-soft);
+}
+
+.reply-check-timing[data-kind="best"] {
+  background: var(--good-soft);
+}
+
+.reply-check-timing[data-kind="slow"] {
+  background: var(--bad-soft);
+}
+
 .reply-check-notes {
   list-style: none;
   margin: 0;
