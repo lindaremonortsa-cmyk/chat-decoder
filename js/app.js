@@ -23,6 +23,7 @@
     gameToggle: document.getElementById("game-toggle"),
     gameSettingsForm: document.getElementById("game-settings-form"),
     meSelect: document.getElementById("me-select"),
+    meRemembered: document.getElementById("me-remembered"),
     headline: document.getElementById("headline"),
     insights: document.getElementById("insights"),
     peopleDetails: document.getElementById("people-details"),
@@ -101,7 +102,11 @@
         return option;
       })
     );
-    elements.meSelect.value = window.ChatParser.pickMyName(participants, chosenMyName);
+    const me = window.ChatParser.pickMyName(participants, chosenMyName, window.MyNames.defaultStore().names());
+    elements.meSelect.value = me.name;
+    // Says so when you were picked from an earlier visit, so a wrong pick is easy to spot and fix.
+    elements.meRemembered.textContent = `Picked ${me.name} because you chose that name before. Not you? Pick yourself above.`;
+    elements.meRemembered.hidden = me.reason !== "remembered";
   }
 
   function renderResults() {
@@ -392,8 +397,11 @@
     const { reports, failures } = await window.ChatTrend.readSavedFiles(files);
     window.ChatTrend.renderTrends(elements.trend, reports, failures);
   });
+  // Picking yourself by hand is remembered for later visits (js/my-names.js); the samples' "Alex" isn't.
   elements.meSelect.addEventListener("change", () => {
     chosenMyName = elements.meSelect.value;
+    window.MyNames.defaultStore().remember(chosenMyName);
+    elements.meRemembered.hidden = true;
     renderResults();
   });
   function showSample(chatText, myName) {

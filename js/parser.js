@@ -96,11 +96,16 @@
     return isWhatsAppChat(input) ? parseWhatsApp(lines) : parseNameColon(lines);
   }
 
-  // Who "you" are in this chat: the person you already chose if they're in it, else whoever's called
-  // Me or You, else the first person.
-  function pickMyName(participants, chosenName) {
-    if (participants.includes(chosenName)) return chosenName;
-    return participants.find((name) => LIKELY_MY_NAME.test(name)) || participants[0];
+  // Who "you" are in this chat, and why: { name, reason }. In order: the person you chose during this
+  // visit ("chosen"), whoever's called Me, You or 我 ("likely"), the newest of the names you picked on
+  // earlier visits (`rememberedNames`, newest first; "remembered"), else the first person ("first").
+  function pickMyName(participants, chosenName, rememberedNames = []) {
+    if (participants.includes(chosenName)) return { name: chosenName, reason: "chosen" };
+    const likely = participants.find((name) => LIKELY_MY_NAME.test(name));
+    if (likely) return { name: likely, reason: "likely" };
+    const remembered = rememberedNames.find((name) => participants.includes(name));
+    if (remembered) return { name: remembered, reason: "remembered" };
+    return { name: participants[0], reason: "first" };
   }
 
   function parseWhatsApp(lines) {
