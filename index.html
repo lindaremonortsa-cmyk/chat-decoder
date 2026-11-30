@@ -78,7 +78,10 @@
           <button id="clear-button" class="ghost">Clear</button>
         </div>
         <p id="status" class="status" role="status" aria-live="polite"></p>
-        <p class="privacy">🔒 Everything stays in your browser. Your chats are never uploaded anywhere.</p>
+        <p class="privacy">
+          🔒 Everything stays in your browser. Nothing is uploaded unless you click <strong>✨ Write replies with Claude</strong>,
+          which says first what it sends.
+        </p>
       </section>
 
       <div id="results" hidden>
@@ -113,6 +116,7 @@
         <section class="card" aria-labelledby="reply-heading">
           <h2 id="reply-heading">4. What to reply</h2>
           <div id="reply-ideas"></div>
+          <div id="claude-replies"></div>
           <div id="reply-check"></div>
         </section>
 
@@ -148,6 +152,7 @@
     <script src="js/best-time.js"></script>
     <script src="js/insights-view.js"></script>
     <script src="js/reply-check.js"></script>
+    <script src="js/claude-replies.js"></script>
     <script src="js/trend.js"></script>
     <script src="js/game-settings.js"></script>
     <script src="js/game-progress.js"></script>

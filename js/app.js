@@ -31,6 +31,7 @@
     relationshipHeading: document.getElementById("relationship-heading"),
     relationship: document.getElementById("relationship"),
     replyIdeas: document.getElementById("reply-ideas"),
+    claudeReplies: document.getElementById("claude-replies"),
     replyCheck: document.getElementById("reply-check"),
     messagesNote: document.getElementById("messages-note"),
     messageList: document.getElementById("message-list"),
@@ -52,6 +53,8 @@
   let currentAnalysis = null;
   // Who the user said they are, kept when the chat is analyzed again.
   let chosenMyName = null;
+  // Crush or friend when the Claude replies box was last drawn, so it's only redrawn when that changes.
+  let claudeRepliesKind = null;
 
   function createElement(tag, className, text) {
     const element = document.createElement(tag);
@@ -116,15 +119,26 @@
     const insightsTitle = window.ChatInsightsView.renderInsights(elements.relationship, currentAnalysis, myName);
     elements.relationshipHeading.textContent = `3. ${insightsTitle}`;
     window.ChatInsightsView.renderReplyIdeas(elements.replyIdeas, currentAnalysis, myName);
+    renderClaudeReplies(myName);
     renderReplyCheck(myName);
     renderMessages(myName);
   }
 
+  // "crush" or "friend", as chosen on the rating; undefined in a group chat.
+  function kindFor(myName) {
+    const other = currentAnalysis.people.find((person) => person.name !== myName);
+    return other ? window.ChatPeople.defaultStore().kindFor(other.name) : undefined;
+  }
+
+  // One-on-one chats only. Drawing it again clears replies already shown.
+  function renderClaudeReplies(myName) {
+    claudeRepliesKind = kindFor(myName);
+    window.ClaudeReplies.renderClaudeReplies(elements.claudeReplies, currentAnalysis, myName, claudeRepliesKind);
+  }
+
   // Only for one-on-one chats, worded for the crush or friend chosen on the rating.
   function renderReplyCheck(myName) {
-    const other = currentAnalysis.people.find((person) => person.name !== myName);
-    const kind = other ? window.ChatPeople.defaultStore().kindFor(other.name) : undefined;
-    window.ChatReplyCheck.renderReplyCheck(elements.replyCheck, currentAnalysis, myName, kind);
+    window.ChatReplyCheck.renderReplyCheck(elements.replyCheck, currentAnalysis, myName, kindFor(myName));
   }
 
   // Hidden for group chats, which have no one-on-one summary.
@@ -385,8 +399,10 @@
   // (and the Game screen, further down).
   document.addEventListener("peoplechange", () => {
     if (currentAnalysis) {
-      renderChatSummary(elements.meSelect.value);
-      renderReplyCheck(elements.meSelect.value);
+      const myName = elements.meSelect.value;
+      renderChatSummary(myName);
+      renderReplyCheck(myName);
+      if (kindFor(myName) !== claudeRepliesKind) renderClaudeReplies(myName);
     }
   });
   elements.fileInput.addEventListener("change", readUploadedFile);
